@@ -97,6 +97,71 @@ async def test_helloworld_unary_metadata_binary(asgi_greeter):
 
 
 @pytest.mark.asyncio
+async def test_unary_trailing_status_no_message(asgi_greeter):
+    for name in ("you", "world"):
+        request = helloworld_pb2.HelloRequest(name=name)
+        call = asgi_greeter.SayHello(request)
+        _response = await call
+
+        trailers = dict(await call.trailing_metadata())
+        assert "grpc-status" in trailers
+        assert trailers["grpc-status"] == "0"
+        assert "grpc-message" not in trailers
+
+
+@pytest.mark.asyncio
+async def test_unary_trailing_status_message(asgi_greeter):
+    print(helloworld_pb2.__file__)
+    for name in ("you", "world"):
+        request = helloworld_pb2.HelloRequest(
+            response_status=helloworld_pb2.EchoStatus(
+                code=grpc.StatusCode.OK.value[0],
+                message="OK",
+            )
+        )
+        call = asgi_greeter.SayHello(request)
+        _response = await call
+
+        trailers = dict(await call.trailing_metadata())
+        assert "grpc-status" in trailers
+        assert trailers["grpc-status"] == "0"
+        assert trailers["grpc-message"] == "OK"
+
+
+@pytest.mark.asyncio
+async def test_streaming_trailing_status_no_message(asgi_greeter):
+    for name in ("you", "world"):
+        request = helloworld_pb2.HelloRequest(name=name)
+        call = asgi_greeter.SayHelloSlowly(request)
+        async for _response in call:
+            pass
+
+        trailers = dict(await call.trailing_metadata())
+        assert "grpc-status" in trailers
+        assert trailers["grpc-status"] == "0"
+        assert "grpc-message" not in trailers
+
+
+@pytest.mark.asyncio
+async def test_streaming_trailing_status_message(asgi_greeter):
+    for name in ("you", "world"):
+        request = helloworld_pb2.HelloRequest(
+            response_status=helloworld_pb2.EchoStatus(
+                code=grpc.StatusCode.OK.value[0],
+                message="OK",
+            )
+        )
+        call = asgi_greeter.SayHelloSlowly(request)
+        async for _response in call:
+            pass
+
+        trailers = dict(await call.trailing_metadata())
+        assert "grpc-status" in trailers
+        assert trailers["grpc-status"] == "0"
+        assert trailers["grpc-message"] == "OK"
+
+
+@pytest.mark.asyncio
 async def test_helloworld_stream_metadata_ascii(asgi_greeter):
     request = helloworld_pb2.HelloRequest(name="metadata-key")
     result = asgi_greeter.HelloStreamMetadata(

@@ -85,6 +85,10 @@ class SyncGreeter(helloworld_pb2_grpc.GreeterServicer):
 
 class AsyncGreeter(helloworld_pb2_grpc.GreeterServicer):
     async def SayHello(self, request, context):
+        if request.HasField("response_status"):
+            context.set_code(request.response_status.code)
+            context.set_details(request.response_status.message)
+
         return helloworld_pb2.HelloReply(message=FORMAT_STRING.format(request=request))
 
     async def SayHelloSlowly(self, request, context):
@@ -92,6 +96,10 @@ class AsyncGreeter(helloworld_pb2_grpc.GreeterServicer):
 
         for char in message:
             yield helloworld_pb2.HelloReply(message=char)
+
+        if request.HasField("response_status"):
+            context.set_code(request.response_status.code)
+            context.set_details(request.response_status.message)
 
     async def Abort(self, request, context):
         await context.abort(grpc.StatusCode.ABORTED, "test aborting")
