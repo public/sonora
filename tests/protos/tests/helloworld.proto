@@ -23,9 +23,19 @@ service Greeter {
   rpc StreamTimeout(TimeoutRequest) returns (stream google.protobuf.Empty) {}
 }
 
+// A protobuf representation for grpc status. This is used by test
+// clients to specify a status that the server should attempt to return.
+message EchoStatus {
+  int32 code = 1;
+  string message = 2;
+}
+
 // The request message containing the user's name.
 message HelloRequest {
   string name = 1;
+
+  // Status to set at the end of the RPC.
+  EchoStatus response_status = 2;
 }
 
 // The response message containing the greetings
