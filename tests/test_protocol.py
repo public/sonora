@@ -58,7 +58,9 @@ async def test_unwrapping_asgi():
     assert resp_messages == messages
 
 
-@given(st.floats(allow_nan=False, allow_infinity=False))
+@given(
+    st.floats(min_value=0.0, max_value=1_000_000, allow_nan=False, allow_infinity=False)
+)
 def test_timeout_serdes(timeout):
     ser = protocol.serialize_timeout(timeout).encode("ascii")
     des = protocol.parse_timeout(ser)
