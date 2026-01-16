@@ -29,20 +29,20 @@ class WebChannel:
     def __exit__(self, exception_type, exception_value, traceback):
         self._session.clear()
 
-    def unary_unary(self, path, request_serializer, response_deserializer):
+    def unary_unary(self, path, request_serializer, response_deserializer, **kwargs):
         return UnaryUnaryMulticallable(
             self._session, self._url, path, request_serializer, response_deserializer
         )
 
-    def unary_stream(self, path, request_serializer, response_deserializer):
+    def unary_stream(self, path, request_serializer, response_deserializer, **kwargs):
         return UnaryStreamMulticallable(
             self._session, self._url, path, request_serializer, response_deserializer
         )
 
-    def stream_unary(self, path, request_serializer, response_deserializer):
+    def stream_unary(self, path, request_serializer, response_deserializer, **kwargs):
         return NotImplementedMulticallable()
 
-    def stream_stream(self, path, request_serializer, response_deserializer):
+    def stream_stream(self, path, request_serializer, response_deserializer, **kwargs):
         return NotImplementedMulticallable()
 
 
